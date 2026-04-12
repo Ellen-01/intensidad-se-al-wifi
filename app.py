@@ -7,8 +7,8 @@ import pandas as pd
 
 st.set_page_config(page_title="Analisis Numerico y Regresiones", layout="wide")
 
-st.title("Modelado Estadistico e Interpolación Numérica")
-st.markdown("Estudio de Propagación: Comportamiento de Señal WiFi frente a Distancia")
+st.title("Modelado Estadistico e Interpolacion Numerica")
+st.markdown("Estudio de Propagacion: Comportamiento de Señal WiFi frente a Distancia")
 st.markdown("---")
 
 st.title("Proyecto Intensidad de Señal WiFi")
@@ -60,7 +60,7 @@ x_plot = np.linspace(x.min(), x.max(), 400)
 
 tab_reg, tab_int = st.tabs(["Modelos de Regresion", "Interpolación Numerica"])
 
-# ── REGRESIONES ───────────────────────────────────────────────────────────────
+# REGRESIONES 
 with tab_reg:
     st.header("Ajuste de Curvas por Regresion")
 
@@ -69,7 +69,7 @@ with tab_reg:
     ax_disp.scatter(x, y, color='black', s=60, zorder=5)
     ax_disp.set_xlabel(xlabel, fontsize=12)
     ax_disp.set_ylabel(ylabel, fontsize=12)
-    ax_disp.set_title("Intensidad de Señal WiFi vs Distancia al Router", fontsize=13, fontweight='bold')
+    ax_disp.set_title("Intensidad de Señal WiFi vs Distancia", fontsize=13, fontweight='bold')
     ax_disp.grid(show_grid, linestyle=':', alpha=0.5)
     st.pyplot(fig_disp, use_container_width=True)
     st.markdown("---")
@@ -139,7 +139,7 @@ with tab_reg:
             st.warning("Modelo exponencial no convergente con los datos.")
 
     with sub_rcomp:
-        st.subheader("Superposición de Datos y Regresiones")
+        st.subheader("Superposicion de Datos y Regresiones")
         fig_rcomp, ax_rcomp = plt.subplots(figsize=(10, 4))
         ax_rcomp.scatter(x, y, color='black', s=40, zorder=5, label='Datos Experimentales')
         ax_rcomp.plot(x_plot, np.polyval(coef1, x_plot), color='red', label='Lineal')
@@ -159,7 +159,10 @@ with tab_reg:
             filas_reg["Exponencial"] = [f"{r2_exp:.4f}", f"{r_exp:.4f}", f"{Sy:.4f}", f"{Syx_exp:.4f}"]
         st.dataframe(pd.DataFrame(filas_reg).set_index("Estadistico"), use_container_width=True)
 
-# ── INTERPOLACION ─────────────────────────────────────────────────────────────
+
+
+
+#  INTERPOLACION
 with tab_int:
     st.header("Polinomios de Interpolacion de Lagrange")
 
@@ -187,7 +190,6 @@ with tab_int:
                 num_count = sum(1 for v in row if pd.notna(pd.to_numeric(v, errors="coerce")))
                 if num_count >= 2:
                     data_start = i
-                    # Buscar etiqueta en TODAS las filas anteriores, ignorar x/y genéricos
                     for col_i in range(df_raw.shape[1]):
                         for j in range(i - 1, -1, -1):
                             lbl = str(df_raw.iloc[j, col_i]).strip()
@@ -243,7 +245,7 @@ with tab_int:
     n_int = len(x_int)
     x_plot_int = np.linspace(x_int.min(), x_int.max(), 600)
 
-    # Interpolacion con nodos consecutivos — igual al Excel
+    # Interpolacion con nodos consecutivos 
     def interpolar_consecutivo(x_arr, y_arr, grado):
         n = len(x_arr)
         y_interp = np.full(n, np.nan)
@@ -272,9 +274,6 @@ with tab_int:
     y_interp_g3 = interpolar_consecutivo(x_int, y_int, 3)
     y_interp_g4 = interpolar_consecutivo(x_int, y_int, 4)
 
-    # ── Error relativo con signo — igual columna G del Excel: Et / |y|
-    # Se usa np.abs(y_int) para que el signo del error dependa solo de Et,
-    # no del signo del denominador (importante para datos negativos como dBm)
     err_g1 = np.where(y_int != 0, (y_int - y_interp_g1) / np.abs(y_int), 0.0)
     err_g2 = np.where(y_int != 0, (y_int - y_interp_g2) / np.abs(y_int), 0.0)
     err_g3 = np.where(y_int != 0, (y_int - y_interp_g3) / np.abs(y_int), 0.0)
@@ -282,7 +281,7 @@ with tab_int:
 
     st.markdown("---")
 
-    # ── Grafica 1: Datos medidos vs interpolados (punto d del enunciado)
+    # ── Grafica Datos medidos vs interpolados 
     st.subheader("Datos Medidos vs Interpolados")
 
     fig_sup, ax_sup = plt.subplots(figsize=(12, 5))
@@ -309,8 +308,8 @@ with tab_int:
 
     st.markdown("---")
 
-    # ── Grafica 2: εt% vs x — igual columna G del Excel (punto e del enunciado)
-    st.subheader("εt% vs x — Error Relativo por Interpolación")
+    # ── Grafica error relativo 
+    st.subheader("Error Relativo")
 
     fig_err, ax_err = plt.subplots(figsize=(12, 5))
     ax_err.axhline(0, color='gray', lw=0.8, linestyle='--')
@@ -328,16 +327,16 @@ with tab_int:
                     label=f'{label}  (εt%prom: {prom:.4f})')
 
     ax_err.set_xlabel(xlabel_int, fontsize=12)
-    ax_err.set_ylabel("εt% = (y - y_interp) / |y|", fontsize=12)
-    ax_err.set_title("εt% vs x — Comparación de los 4 grados de interpolación", fontsize=13, fontweight='bold')
+    ax_err.set_ylabel("Error Relativo εt%", fontsize=12)
+    ax_err.set_title("Error Relativo ", fontsize=13, fontweight='bold')
     ax_err.legend(loc='upper left', fontsize=9)
     ax_err.grid(show_grid, linestyle=':', alpha=0.5)
     st.pyplot(fig_err, use_container_width=True)
 
     st.markdown("---")
 
-    # ── Tabla resumen (punto c del enunciado)
-    st.subheader("Comparación εt% promedio y desviación estándar")
+    # Tabla resumen 
+    st.subheader("Comparacion εt% promedio y desviación estándar")
     promedios    = [np.nanmean(err_g1), np.nanmean(err_g2), np.nanmean(err_g3), np.nanmean(err_g4)]
     desviaciones = [np.nanstd(err_g1),  np.nanstd(err_g2),  np.nanstd(err_g3),  np.nanstd(err_g4)]
     df_errores = pd.DataFrame({
